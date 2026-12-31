@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PSX Investment Planner</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/chart.umd.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>PSX Investment Planner</h1>
+    <p>Plan PSX investments with risk forecasts</p>
+    <div id="synthetic-banner" class="banner" hidden>Running on SYNTHETIC test data, not real PSX prices.</div>
+  </header>
+
+  <main>
+    <section class="card" id="market">
+      <h2>Market today</h2>
+      <div class="kpi"><span class="label">KSE-100</span><span id="mk-last" class="value">…</span>
+        <span id="mk-change" class="delta"></span></div>
+      <div class="muted">Data date: <span id="mk-date">…</span> <span id="mk-live"></span></div>
+    </section>
+
+    <section class="card" id="plan">
+      <h2>Your plan</h2>
+      <form id="plan-form">
+        <label>Amount (PKR)<input id="amount" type="number" min="1000" step="1000" value="10000000" required></label>
+        <label>Horizon (months)<input id="months" type="number" min="1" max="36" value="12" required></label>
+        <label>Risk level
+          <select id="risk"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+        </label>
+        <button type="submit">Compare strategies</button>
+      </form>
+      <p id="suggestion" class="suggestion"></p>
+    </section>
+
+    <section class="card wide" id="comparison">
+      <h2>Strategy comparison <span id="period" class="muted"></span></h2>
+      <canvas id="chart" height="110"></canvas>
+      <table id="results"><thead><tr><th>Strategy</th><th>Final value</th><th>Return</th><th>Worst drop</th>
+        <th title="Across every historical window of this length">Median in history</th><th>Won in history</th></tr></thead><tbody></tbody></table>
+      <p class="muted">The chart replays the most recent period. "In history" columns summarise every past window of the same length (computed by the Spark backtest).</p>
+    </section>
+
+    <section class="card" id="risk-card">
+      <h2>Next month's risk forecast</h2>
+      <ul id="risk-list" class="risk-list"></ul>
+      <p class="muted">Forecast of volatility over the next 21 trading days, not of price direction.</p>
+    </section>
+
+    <section class="card" id="pipeline">
+      <h2>Pipeline status</h2>
+      <dl id="pipe"></dl>
+      <button id="refresh" type="button" class="secondary">Refresh (watch the pod name)</button>
+    </section>
+  </main>
+
+  <footer>Historical simulation for education, not financial advice.</footer>
+</body>
+</html>

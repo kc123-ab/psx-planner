@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: psx-planner
+  labels: {app: psx-planner}
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: {app: psx-planner}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0   # old pods keep serving until new ones are ready
+      maxSurge: 1
+  template:
+    metadata:
+      labels: {app: psx-planner}
+    spec:
+      containers:
+        - name: app
+          # Jenkins replaces this with khuldoon1234/psx-planner:build-N via `kubectl set image`
+          image: khuldoon1234/psx-planner:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          env:
+            - name: LIVE_QUOTES
+              value: "0"
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 384Mi}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 10
+            periodSeconds: 15

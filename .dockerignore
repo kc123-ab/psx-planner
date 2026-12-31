@@ -1,0 +1,11 @@
+.git
+data/
+build/
+models/
+tests/
+hadoop/
+docs/
+**/__pycache__
+*.pyc
+.venv
+venv

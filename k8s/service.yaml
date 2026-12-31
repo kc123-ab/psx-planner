@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: psx-planner
+spec:
+  selector: {app: psx-planner}
+  ports:
+    - port: 80
+      targetPort: 8000

@@ -1,0 +1,55 @@
+# Laptop Hadoop cluster: 1 master (NameNode + ResourceManager) and 2 workers
+# (DataNode + NodeManager each), plus a client container that runs spark-submit.
+#
+#   cd hadoop
+#   docker compose up -d --build          (first build downloads Hadoop + Spark, ~1 GB)
+#   HDFS UI: http://localhost:9870   YARN UI: http://localhost:8088
+#   docker compose exec client bash /work/scripts/run_spark_local_cluster.sh
+#   docker compose down                   (add -v to also delete HDFS data)
+#
+# Needs about 6 GB free RAM in Docker Desktop (Settings > Resources).
+x-hadoop: &hadoop
+  build: .
+  image: psx-hadoop:3.3.6
+  environment: {MASTER_HOST: master}
+  restart: unless-stopped
+
+services:
+  master-nn:
+    <<: *hadoop
+    hostname: master
+    command: namenode
+    ports: ["9870:9870", "8088:8088"]
+    volumes: [nn:/data]
+  master-rm:
+    <<: *hadoop
+    network_mode: "service:master-nn"   # shares the 'master' hostname with the NameNode
+    command: resourcemanager
+  worker1-dn:
+    <<: *hadoop
+    hostname: worker1
+    command: datanode
+    volumes: [dn1:/data]
+    depends_on: [master-nn]
+  worker1-nm:
+    <<: *hadoop
+    network_mode: "service:worker1-dn"
+    command: nodemanager
+  worker2-dn:
+    <<: *hadoop
+    hostname: worker2
+    command: datanode
+    volumes: [dn2:/data]
+    depends_on: [master-nn]
+  worker2-nm:
+    <<: *hadoop
+    network_mode: "service:worker2-dn"
+    command: nodemanager
+  client:
+    <<: *hadoop
+    hostname: client
+    command: client
+    volumes: ["..:/work"]
+    depends_on: [master-nn]
+
+volumes: {nn: {}, dn1: {}, dn2: {}}

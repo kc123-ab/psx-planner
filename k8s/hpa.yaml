@@ -1,0 +1,14 @@
+# Optional: autoscale between 2 and 6 pods on CPU (k3s includes metrics-server).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: psx-planner
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: psx-planner}
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 70}

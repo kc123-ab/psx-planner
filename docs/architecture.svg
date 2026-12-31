@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+  <rect width="980" height="430" fill="#ffffff"/>
+  <g fill="#f1f5f9" stroke="#94a3b8">
+    <rect x="20" y="40" width="130" height="54" rx="8"/>
+    <rect x="20" y="170" width="130" height="54" rx="8"/>
+    <rect x="20" y="330" width="130" height="54" rx="8"/>
+  </g>
+  <text x="85" y="63" text-anchor="middle" font-weight="600">GitHub</text><text x="85" y="81" text-anchor="middle" fill="#475569">push → webhook</text>
+  <text x="85" y="193" text-anchor="middle" font-weight="600">PSX (psxdata)</text><text x="85" y="211" text-anchor="middle" fill="#475569">daily OHLCV</text>
+  <text x="85" y="353" text-anchor="middle" font-weight="600">Investor</text><text x="85" y="371" text-anchor="middle" fill="#475569">web browser</text>
+
+  <rect x="200" y="20" width="370" height="390" rx="12" fill="#ecfeff" stroke="#0e7490"/>
+  <text x="215" y="42" font-weight="600" fill="#0e7490">EC2 ci-app (t3.large, Elastic IP)</text>
+  <rect x="220" y="60" width="330" height="150" rx="8" fill="#fff" stroke="#0e7490"/>
+  <text x="235" y="82" font-weight="600">Jenkins pipeline (cron 17:00 PKT + webhook)</text>
+  <text x="235" y="104" fill="#334155">1 ingest · 2 validate · 3 Spark features</text>
+  <text x="235" y="124" fill="#334155">4 train · 5 gate (keep if worse)</text>
+  <text x="235" y="144" fill="#334155">6 Spark backtest · 7 docker build/push</text>
+  <text x="235" y="164" fill="#334155">8 kubectl rolling update</text>
+  <text x="235" y="190" fill="#64748b" font-size="12">state: /var/lib/psx (raw data, promoted model)</text>
+  <rect x="220" y="240" width="330" height="150" rx="8" fill="#fff" stroke="#0e7490"/>
+  <text x="235" y="262" font-weight="600">k3s Kubernetes</text>
+  <text x="235" y="282" fill="#334155">Traefik ingress :80 → Service</text>
+  <g fill="#dcfce7" stroke="#16a34a"><rect x="235" y="300" width="95" height="44" rx="6"/><rect x="340" y="300" width="95" height="44" rx="6"/><rect x="445" y="300" width="95" height="44" rx="6"/></g>
+  <text x="282" y="320" text-anchor="middle">pod 1</text><text x="387" y="320" text-anchor="middle">pod 2</text><text x="492" y="320" text-anchor="middle">pod 3</text>
+  <text x="282" y="336" text-anchor="middle" font-size="11" fill="#475569">FastAPI</text><text x="387" y="336" text-anchor="middle" font-size="11" fill="#475569">FastAPI</text><text x="492" y="336" text-anchor="middle" font-size="11" fill="#475569">FastAPI</text>
+  <text x="235" y="372" fill="#64748b" font-size="12">probes on /health · maxUnavailable 0</text>
+
+  <rect x="630" y="20" width="330" height="250" rx="12" fill="#fff7ed" stroke="#c2410c"/>
+  <text x="645" y="42" font-weight="600" fill="#c2410c">Hadoop cluster (3 × t3.medium)</text>
+  <rect x="650" y="58" width="290" height="62" rx="8" fill="#fff" stroke="#c2410c"/>
+  <text x="665" y="80" font-weight="600">hadoop-master</text><text x="665" y="100" fill="#334155">NameNode · ResourceManager · Spark driver</text>
+  <rect x="650" y="140" width="138" height="110" rx="8" fill="#fff" stroke="#c2410c"/>
+  <rect x="802" y="140" width="138" height="110" rx="8" fill="#fff" stroke="#c2410c"/>
+  <text x="719" y="162" text-anchor="middle" font-weight="600">worker-1</text><text x="871" y="162" text-anchor="middle" font-weight="600">worker-2</text>
+  <text x="719" y="184" text-anchor="middle" fill="#334155">DataNode</text><text x="871" y="184" text-anchor="middle" fill="#334155">DataNode</text>
+  <text x="719" y="204" text-anchor="middle" fill="#334155">NodeManager</text><text x="871" y="204" text-anchor="middle" fill="#334155">NodeManager</text>
+  <text x="719" y="224" text-anchor="middle" fill="#334155">Spark executor</text><text x="871" y="224" text-anchor="middle" fill="#334155">Spark executor</text>
+  <rect x="630" y="300" width="150" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="705" y="324" text-anchor="middle" font-weight="600">Docker Hub</text><text x="705" y="342" text-anchor="middle" fill="#475569">psx-planner:build-N</text>
+  <rect x="810" y="300" width="150" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="885" y="324" text-anchor="middle" font-weight="600">S3 bucket</text><text x="885" y="342" text-anchor="middle" fill="#475569">raw daily files</text>
+
+  <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#a)">
+    <path d="M150 67 H218"/>
+    <path d="M150 197 C185 197 190 150 218 150"/>
+    <path d="M150 357 H232"/>
+    <path d="M550 105 H648"/>
+    <path d="M552 170 H600 V285 H885 V298"/>
+    <path d="M552 195 H580 V325 H628"/>
+    <path d="M630 350 H552"/>
+  </g>
+  <g font-size="11" fill="#334155">
+    <text x="160" y="60">push</text>
+    <text x="556" y="92">(3)(6) Spark</text>
+    <text x="556" y="125">on YARN</text>
+    <text x="586" y="258">(7) push</text>
+    <text x="690" y="280">(1) raw copy to S3</text>
+    <text x="566" y="368">(8) pull</text>
+  </g>
+</svg>
