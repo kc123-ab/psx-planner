@@ -91,3 +91,4 @@ Jenkinsfile, Dockerfile
 * [psxdata](https://pypi.org/project/psxdata/) (MIT): daily OHLCV, KSE-100 constituents, sectors.
 * Kaggle KSE-100 daily history: one-time index backfill (`ingestion/kaggle_backfill.py`).
 * [PSX data portal](https://dps.psx.com.pk/downloads): fallback and cross-check.
+* hi testing jenkins
