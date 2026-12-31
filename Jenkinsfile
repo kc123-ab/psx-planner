@@ -1,7 +1,7 @@
 // PSX Investment Planner: the whole pipeline as Jenkins stages.
 //
 // Triggers
-//   * Daily, trading days after market close (17:00 Pakistan time): stages 1-8 with new data.
+//   * Daily, trading days after market close (17:00 Pakistan time): stages 1-8 with new data. Off for now, see below.
 //   * GitHub push (webhook): tests, then stages 3-8 on the data already ingested.
 //
 // One-time setup on the Jenkins machine is in docs/GUIDE.md (Phase 8). It expects:
@@ -13,14 +13,17 @@
 pipeline {
   agent any
 
+  // TEMPORARY, until the Hadoop cluster is running and Asjad's real prices are loaded:
+  // the daily timer is off and SPARK_MODE defaults to 'local'. Then set both back:
+  // uncomment cron, and put 'yarn' first in the SPARK_MODE choices.
   triggers {
-    cron('''TZ=Asia/Karachi
-H 17 * * 1-5''')
+    // cron('''TZ=Asia/Karachi
+    // H 17 * * 1-5''')
     githubPush()
   }
 
   parameters {
-    choice(name: 'SPARK_MODE', choices: ['yarn', 'local'], description: 'yarn = Hadoop cluster on EC2, local = Spark on the Jenkins machine (Hadoop nodes stopped)')
+    choice(name: 'SPARK_MODE', choices: ['local', 'yarn'], description: 'yarn = Hadoop cluster on EC2, local = Spark on the Jenkins machine (Hadoop nodes stopped)')
     booleanParam(name: 'FORCE_INGEST', defaultValue: false, description: 'Run ingestion even on a code push / manual build')
     string(name: 'DROP_FEATURES', defaultValue: '', description: 'Gate experiment: e.g. vol_5,vol_20,vol_60 makes a worse model')
   }
