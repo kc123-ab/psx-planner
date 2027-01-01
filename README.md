@@ -92,3 +92,4 @@ Jenkinsfile, Dockerfile
 * Kaggle KSE-100 daily history: one-time index backfill (`ingestion/kaggle_backfill.py`).
 * [PSX data portal](https://dps.psx.com.pk/downloads): fallback and cross-check.
 * hi testing jenkins
+* test of hadoop
