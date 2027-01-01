@@ -26,6 +26,8 @@ def normalise_prices(df: pd.DataFrame, symbol: str | None = None) -> pd.DataFram
     df["date"] = pd.to_datetime(df["date"], errors="coerce").dt.normalize()
     df["symbol"] = df["symbol"].astype(str).str.upper().str.strip()
     df = df.dropna(subset=["date", "close"])
+    # PSX sometimes sends the same day twice (KSE100, 2024-01-22)
+    df = df.drop_duplicates(["symbol", "date"], keep="last")
     return df[PRICE_COLUMNS].sort_values(["symbol", "date"]).reset_index(drop=True)
 
 

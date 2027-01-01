@@ -28,6 +28,10 @@ from pyspark.sql import functions as F
 INDEX_SYMBOL = "KSE100"
 TRADING_DAYS = 252
 HORIZON = 21  # trading days in the forecast month
+# PSX stops a stock from moving more than 10% (or Rs 1 for cheap stocks) in a day, so a
+# bigger jump is a split, bonus issue or dividend, not trading. PSX prices are not adjusted.
+MAX_DAILY_MOVE = 0.105
+MAX_DAILY_RUPEES = 1.01
 FEATURE_COLUMNS = [
     "vol_5", "vol_20", "vol_60", "ret_5", "ret_20", "ret_60",
     "ma_gap_5", "ma_gap_20", "ma_gap_60", "volume_change",
@@ -70,11 +74,18 @@ def daily_features(prices: DataFrame) -> DataFrame:
     def back(n):
         return w.rowsBetween(-(n - 1), 0)
     ann = math.sqrt(TRADING_DAYS)
-    df = prices.withColumn("ret", F.log(F.col("close") / F.lag("close").over(w)))
+    prev = F.lag("close").over(w)
+    split_day = ((F.col("symbol") != INDEX_SYMBOL)
+                 & (F.abs(F.col("close") / prev - 1) > MAX_DAILY_MOVE)
+                 & (F.abs(F.col("close") - prev) > MAX_DAILY_RUPEES))
+    df = prices.withColumn("ret", F.when(split_day, F.lit(0.0)).otherwise(F.log(F.col("close") / prev)))
+    # price level rebuilt from the cleaned returns, so moving averages ignore splits too
+    df = df.withColumn("adj_close", F.exp(F.coalesce(
+        F.sum("ret").over(w.rowsBetween(Window.unboundedPreceding, 0)), F.lit(0.0))))
     for n in (5, 20, 60):
         df = (df.withColumn(f"vol_{n}", F.stddev("ret").over(back(n)) * ann)
                 .withColumn(f"ret_{n}", F.sum("ret").over(back(n)))
-                .withColumn(f"ma_gap_{n}", F.col("close") / F.avg("close").over(back(n)) - 1))
+                .withColumn(f"ma_gap_{n}", F.col("adj_close") / F.avg("adj_close").over(back(n)) - 1))
     df = df.withColumn(
         "volume_change",
         F.log((F.avg("volume").over(back(5)) + 1) / (F.avg("volume").over(back(60)) + 1)))
