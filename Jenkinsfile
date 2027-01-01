@@ -13,9 +13,9 @@
 pipeline {
   agent any
 
-  // TEMPORARY, until the Hadoop cluster is running and Asjad's real prices are loaded:
-  // the daily timer is off and SPARK_MODE defaults to 'local'. Then set both back:
-  // uncomment cron, and put 'yarn' first in the SPARK_MODE choices.
+  // The daily timer is off to save AWS cost: it needs all 4 machines on at 17:00 Pakistan time.
+  // To turn it on, uncomment cron. While the Hadoop machines are stopped, pushes fail at the
+  // Spark stage and the live page stays as it was; for a manual build, choose SPARK_MODE = local.
   triggers {
     // cron('''TZ=Asia/Karachi
     // H 17 * * 1-5''')
@@ -23,7 +23,7 @@ pipeline {
   }
 
   parameters {
-    choice(name: 'SPARK_MODE', choices: ['local', 'yarn'], description: 'yarn = Hadoop cluster on EC2, local = Spark on the Jenkins machine (Hadoop nodes stopped)')
+    choice(name: 'SPARK_MODE', choices: ['yarn', 'local'], description: 'yarn = Hadoop cluster on EC2, local = Spark on the Jenkins machine (Hadoop nodes stopped)')
     booleanParam(name: 'FORCE_INGEST', defaultValue: false, description: 'Run ingestion even on a code push / manual build')
     string(name: 'DROP_FEATURES', defaultValue: '', description: 'Gate experiment: e.g. vol_5,vol_20,vol_60 makes a worse model')
   }
