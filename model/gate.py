@@ -52,7 +52,11 @@ def score_current(current: Path, holdout: pd.DataFrame) -> float | None:
 
 
 def decide(new_mae: float, current_mae: float | None, min_gain: float = 0.0) -> bool:
-    return current_mae is None or new_mae < current_mae * (1 - min_gain)
+    if current_mae is None:
+        return True
+    # metrics.json stores the MAE with 6 decimals, so compare both at that precision:
+    # otherwise rounding alone can make an equally good model look better
+    return round(new_mae, 6) < round(current_mae * (1 - min_gain), 6)
 
 
 def main(argv=None) -> int:
